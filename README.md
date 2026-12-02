@@ -1,1 +1,29 @@
-"# Sistem-Manajemen-Stok-Obat-dan-Peringatan-Kadaluarsa" 
+# SISTEM MANAJEMEN STOK OBAT DAN PERINGATAN KADALUARSA
+
+
+# Sistem Manajemen Stok Obat dan Peringatan Kedaluwarsa
+
+Program berbasis konsol (Python) untuk mencatat dan memantau persediaan obat di apotek, klinik, atau puskesmas. Program memberi peringatan otomatis ketika stok menipis atau masa berlaku obat hampir berakhir/sudah lewat, sehingga mendukung prinsip FEFO (First Expired First Out).
+
+## Fitur
+- Tambah, tampilkan, cari, perbarui stok, dan hapus data obat
+- Validasi input (kode obat ganda, format tanggal tidak valid)
+- Peringatan stok menipis (batas minimum 10 unit)
+- Peringatan obat mendekati/telah kedaluwarsa
+- Laporan ringkas jumlah jenis obat dan total stok
+
+## Konsep yang Diterapkan
+Dictionary (nested), percabangan, perulangan, modularisasi dengan fungsi, penanganan kesalahan, dan modul datetime.
+
+## Teknologi
+Python 3 (pustaka standar saja, tanpa dependensi tambahan)
+
+## Cara Menjalankan
+bash
+python main.py
+
+
+## Tim (KOM B1' 25/26)
+Fyrda Syafitri, Bryan Suhendra Marchtinus Sinaga, Natali Rahel Rowina Sitepu, Eibel Pajri Sinaga, Christian Arga Hansdio Sitinjak, Muhammad Reihan Hanafi
+
+Program Studi D-3 Teknik Informatika, Fakultas Vokasi, Universitas Sumatera Utara (2026)
