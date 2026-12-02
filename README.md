@@ -23,7 +23,7 @@ bash
 python main.py
 
 
-## Tim (KOM B1' 25/26)
+## Keloompok 3 (KOM B1'26)
 Fyrda Syafitri, Bryan Suhendra Marchtinus Sinaga, Natali Rahel Rowina Sitepu, Eibel Pajri Sinaga, Christian Arga Hansdio Sitinjak, Muhammad Reihan Hanafi
 
 Program Studi D-3 Teknik Informatika, Fakultas Vokasi, Universitas Sumatera Utara (2026)
