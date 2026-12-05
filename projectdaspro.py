@@ -1,6 +1,5 @@
 from datetime import datetime
 
-
 data_obat = {}
 
 def tambah_obat():
