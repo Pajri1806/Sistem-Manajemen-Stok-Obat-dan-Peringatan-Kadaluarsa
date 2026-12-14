@@ -1,0 +1,62 @@
+{
+    "PCT01": {
+        "nama": "Paracetamol 500 mg",
+        "stok": 120,
+        "harga": 1000,
+        "kedaluwarsa": "20-08-2028"
+    },
+    "AMX01": {
+        "nama": "Amoxicillin 500 mg",
+        "stok": 8,
+        "harga": 2500,
+        "kedaluwarsa": "15-03-2027"
+    },
+    "IBU01": {
+        "nama": "Ibuprofen 400 mg",
+        "stok": 60,
+        "harga": 2500,
+        "kedaluwarsa": "30-06-2027"
+    },
+    "CTZ01": {
+        "nama": "Cetirizine 10 mg",
+        "stok": 45,
+        "harga": 1000,
+        "kedaluwarsa": "10-01-2027"
+    },
+    "ANT01": {
+        "nama": "Antasida Doen",
+        "stok": 50,
+        "harga": 2000,
+        "kedaluwarsa": "05-11-2026"
+    },
+    "VTC01": {
+        "nama": "Vitamin C 500 mg",
+        "stok": 100,
+        "harga": 1500,
+        "kedaluwarsa": "12-12-2028"
+    },
+    "OBH01": {
+        "nama": "OBH Sirup Batuk 100 ml",
+        "stok": 25,
+        "harga": 20000,
+        "kedaluwarsa": "14-12-2026"
+    },
+    "LRT01": {
+        "nama": "Loratadine 10 mg",
+        "stok": 5,
+        "harga": 1500,
+        "kedaluwarsa": "18-09-2027"
+    },
+    "OMP01": {
+        "nama": "Omeprazole 20 mg",
+        "stok": 70,
+        "harga": 2500,
+        "kedaluwarsa": "30-04-2028"
+    },
+    "BDN01": {
+        "nama": "Antiseptik Betadine 30 ml",
+        "stok": 15,
+        "harga": 14000,
+        "kedaluwarsa": "01-12-2026"
+    }
+}
