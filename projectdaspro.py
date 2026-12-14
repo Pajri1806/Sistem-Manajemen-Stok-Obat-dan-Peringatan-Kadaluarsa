@@ -1,42 +1,87 @@
+import json
+import os
 from datetime import datetime
 
-data_obat = {}
+NAMA_FILE = "data_obat.json"
+BATAS_STOK_MINIMAL = 10
+BATAS_HARI_KEDALUWARSA = 30
+FORMAT_TANGGAL = "%d-%m-%Y"
 
-def tambah_obat():
+def muat_data() -> dict:
+    if not os.path.exists(NAMA_FILE):
+        return {}
+    try:
+        with open(NAMA_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
+            return data if isinstance(data, dict) else {}
+    except (json.JSONDecodeError, OSError):
+        print("Peringatan: Gagal membaca file data, memulai dengan data kosong.")
+        return {}
+
+
+def simpan_data(data_obat: dict) -> None:
+    try:
+        with open(NAMA_FILE, "w", encoding="utf-8") as file:
+            json.dump(data_obat, file, indent=4, ensure_ascii=False)
+    except OSError as e:
+        print(f"Gagal menyimpan data ke file: {e}")
+
+
+def hitung_sisa_hari(tanggal_str: str) -> int:
+    tanggal_exp = datetime.strptime(tanggal_str, FORMAT_TANGGAL).date()
+    hari_ini = datetime.now().date()
+    return (tanggal_exp - hari_ini).days
+
+
+def format_rupiah(nominal: float) -> str:
+    return f"Rp {nominal:,.0f}".replace(",", ".")
+
+def tambah_obat(data_obat: dict) -> None:
     print("\n=== TAMBAH DATA OBAT ===")
 
-    kode = input("Masukkan kode obat: ").upper()
+    kode = input("Masukkan kode obat: ").strip().upper()
+    if not kode:
+        print("Kode obat tidak boleh kosong!")
+        return
 
     if kode in data_obat:
         print("Kode obat sudah terdaftar!")
         return
 
-    nama = input("Masukkan nama obat: ")
+    nama = input("Masukkan nama obat: ").strip()
+    if not nama:
+        print("Nama obat tidak boleh kosong!")
+        return
 
     try:
         stok = int(input("Masukkan jumlah stok: "))
-        harga = float(input("Masukkan harga obat: "))
-        tanggal = input("Tanggal kedaluwarsa (DD-MM-YYYY): ")
-
-        datetime.strptime(tanggal, "%d-%m-%Y")
+        harga = float(input("Masukkan harga obat (Rp): "))
+        tanggal = input(f"Tanggal kedaluwarsa ({FORMAT_TANGGAL}): ").strip()
 
         if stok < 0 or harga < 0:
             print("Stok dan harga tidak boleh negatif!")
             return
 
+        selisih = hitung_sisa_hari(tanggal)
+        if selisih < 0:
+            konfirmasi = input("Tanggal tersebut sudah lewat. Tetap simpan? (y/n): ").strip().lower()
+            if konfirmasi != "y":
+                print("Penambahan data dibatalkan.")
+                return
+
         data_obat[kode] = {
             "nama": nama,
             "stok": stok,
             "harga": harga,
-            "kedaluwarsa": tanggal
+            "kedaluwarsa": tanggal,
         }
-
-        print("Data obat berhasil ditambahkan!")
+        simpan_data(data_obat)
+        print("Data obat berhasil ditambahkan dan disimpan!")
 
     except ValueError:
-        print("Input tidak valid! Periksa angka dan format tanggal.")
+        print("Input tidak valid! Periksa angka stok/harga dan format tanggal (DD-MM-YYYY).")
 
-def tampilkan_obat():
+def tampilkan_obat(data_obat: dict) -> None:
     print("\n=== DAFTAR STOK OBAT ===")
 
     if not data_obat:
@@ -44,168 +89,181 @@ def tampilkan_obat():
         return
 
     for kode, obat in data_obat.items():
-        print("--------------------------------")
-        print("Kode Obat :", kode)
-        print("Nama Obat :", obat["nama"])
-        print("Stok      :", obat["stok"])
-        print("Harga     : Rp", obat["harga"])
-        print("Expired   :", obat["kedaluwarsa"])
+        sisa_hari = hitung_sisa_hari(obat["kedaluwarsa"])
+        if sisa_hari < 0:
+            status_exp = "KEDALUWARSA"
+        elif sisa_hari <= BATAS_HARI_KEDALUWARSA:
+            status_exp = f"H-{sisa_hari} hari"
+        else:
+            status_exp = "Aman"
 
-def cari_obat():
+        print("-" * 36)
+        print(f"Kode Obat : {kode}")
+        print(f"Nama Obat : {obat['nama']}")
+        print(f"Stok      : {obat['stok']}")
+        print(f"Harga     : {format_rupiah(obat['harga'])}")
+        print(f"Expired   : {obat['kedaluwarsa']} ({status_exp})")
+
+def cari_obat(data_obat: dict) -> None:
     print("\n=== CARI DATA OBAT ===")
 
-    nama = input("Masukkan nama obat: ").lower()
-    ditemukan = False
+    keyword = input("Masukkan nama atau kode obat: ").strip().lower()
+    if not keyword:
+        print("Kata kunci pencarian tidak boleh kosong!")
+        return
 
-    for kode, obat in data_obat.items():
-        if nama in obat["nama"].lower():
-            print("Kode Obat :", kode)
-            print("Nama Obat :", obat["nama"])
-            print("Stok      :", obat["stok"])
-            print("Expired   :", obat["kedaluwarsa"])
-            ditemukan = True
+    hasil = [
+        (kode, obat)
+        for kode, obat in data_obat.items()
+        if keyword in obat["nama"].lower() or keyword in kode.lower()
+    ]
 
-    if not ditemukan:
+    if not hasil:
         print("Obat tidak ditemukan!")
+        return
 
-def update_stok():
+    for kode, obat in hasil:
+        print("-" * 36)
+        print(f"Kode Obat : {kode}")
+        print(f"Nama Obat : {obat['nama']}")
+        print(f"Stok      : {obat['stok']}")
+        print(f"Harga     : {format_rupiah(obat['harga'])}")
+        print(f"Expired   : {obat['kedaluwarsa']}")
+
+def update_stok(data_obat: dict) -> None:
     print("\n=== UPDATE STOK OBAT ===")
 
-    kode = input("Masukkan kode obat: ").upper()
-
-    if kode in data_obat:
-        try:
-            stok_baru = int(input("Masukkan jumlah stok baru: "))
-
-            if stok_baru < 0:
-                print("Stok tidak boleh negatif!")
-            else:
-                data_obat[kode]["stok"] = stok_baru
-                print("Stok berhasil diperbarui!")
-
-        except ValueError:
-            print("Masukkan angka yang benar!")
-
-    else:
+    kode = input("Masukkan kode obat: ").strip().upper()
+    if kode not in data_obat:
         print("Kode obat tidak ditemukan!")
+        return
 
-def hapus_obat():
+    print(f"Stok saat ini untuk {data_obat[kode]['nama']}: {data_obat[kode]['stok']}")
+    try:
+        stok_baru = int(input("Masukkan jumlah stok baru: "))
+        if stok_baru < 0:
+            print("Stok tidak boleh negatif!")
+            return
+
+        data_obat[kode]["stok"] = stok_baru
+        simpan_data(data_obat)
+        print("Stok berhasil diperbarui!")
+
+    except ValueError:
+        print("Masukkan angka yang benar!")
+
+def hapus_obat(data_obat: dict) -> None:
     print("\n=== HAPUS DATA OBAT ===")
 
-    kode = input("Masukkan kode obat: ").upper()
+    kode = input("Masukkan kode obat: ").strip().upper()
+    if kode not in data_obat:
+        print("Kode obat tidak ditemukan!")
+        return
 
-    if kode in data_obat:
+    nama_obat = data_obat[kode]["nama"]
+    konfirmasi = input(f"Yakin ingin menghapus '{nama_obat}' ({kode})? (y/n): ").strip().lower()
+    if konfirmasi == "y":
         del data_obat[kode]
+        simpan_data(data_obat)
         print("Data obat berhasil dihapus!")
     else:
-        print("Kode obat tidak ditemukan!")
+        print("Penghapusan dibatalkan.")
 
-def cek_stok():
+def cek_stok(data_obat: dict) -> None:
     print("\n=== PERINGATAN STOK OBAT ===")
 
     ditemukan = False
-
     for kode, obat in data_obat.items():
-        if obat["stok"] <= 10:
+        if obat["stok"] <= BATAS_STOK_MINIMAL:
+            print("-" * 36)
             print("PERINGATAN! Stok obat menipis")
-            print("Nama Obat :", obat["nama"])
-            print("Sisa Stok :", obat["stok"])
+            print(f"Kode Obat : {kode}")
+            print(f"Nama Obat : {obat['nama']}")
+            print(f"Sisa Stok : {obat['stok']}")
             ditemukan = True
 
     if not ditemukan:
-        print("Semua stok obat masih mencukupi.")
+        print(f"Semua stok obat masih di atas batas minimal ({BATAS_STOK_MINIMAL}).")
 
-def cek_kedaluwarsa():
+def cek_kedaluwarsa(data_obat: dict) -> None:
     print("\n=== PERINGATAN KEDALUWARSA ===")
 
-    hari_ini = datetime.now().date()
     ditemukan = False
-
     for kode, obat in data_obat.items():
-
-        tanggal_exp = datetime.strptime(
-            obat["kedaluwarsa"], "%d-%m-%Y"
-        ).date()
-
-        selisih = (tanggal_exp - hari_ini).days
+        selisih = hitung_sisa_hari(obat["kedaluwarsa"])
 
         if selisih < 0:
+            print("-" * 36)
             print("OBAT SUDAH KEDALUWARSA!")
-            print("Nama Obat :", obat["nama"])
-            print("Tanggal   :", obat["kedaluwarsa"])
+            print(f"Kode Obat : {kode}")
+            print(f"Nama Obat : {obat['nama']}")
+            print(f"Tanggal   : {obat['kedaluwarsa']} (lewat {abs(selisih)} hari)")
             ditemukan = True
 
-        elif selisih <= 30:
+        elif selisih <= BATAS_HARI_KEDALUWARSA:
+            print("-" * 36)
             print("PERINGATAN! Obat mendekati kedaluwarsa")
-            print("Nama Obat :", obat["nama"])
-            print("Sisa Hari :", selisih)
+            print(f"Kode Obat : {kode}")
+            print(f"Nama Obat : {obat['nama']}")
+            print(f"Sisa Hari : {selisih} hari ({obat['kedaluwarsa']})")
             ditemukan = True
 
     if not ditemukan:
-        print("Tidak ada obat yang mendekati kedaluwarsa.")
+        print(f"Tidak ada obat yang kedaluwarsa atau <= {BATAS_HARI_KEDALUWARSA} hari lagi.")
 
-def laporan():
+
+def laporan(data_obat: dict) -> None:
     print("\n=== LAPORAN STOK OBAT ===")
 
     total_jenis = len(data_obat)
-    total_stok = 0
+    total_stok = sum(obat["stok"] for obat in data_obat.values())
+    total_nilai = sum(obat["stok"] * obat["harga"] for obat in data_obat.values())
+    jumlah_menipis = sum(1 for obat in data_obat.values() if obat["stok"] <= BATAS_STOK_MINIMAL)
+    jumlah_exp = sum(1 for obat in data_obat.values() if hitung_sisa_hari(obat["kedaluwarsa"]) < 0)
 
-    for obat in data_obat.values():
-        total_stok += obat["stok"]
+    print(f"Total Jenis Obat      : {total_jenis}")
+    print(f"Total Unit Stok       : {total_stok}")
+    print(f"Estimasi Nilai Stok   : {format_rupiah(total_nilai)}")
+    print(f"Obat Stok Menipis     : {jumlah_menipis}")
+    print(f"Obat Kedaluwarsa      : {jumlah_exp}")
 
-    print("Total Jenis Obat :", total_jenis)
-    print("Total Stok Obat  :", total_stok)
 
-def menu_utama():
+def menu_utama() -> None:
+    data_obat = muat_data()
+
+    daftar_menu = {
+        "1": ("Tambah Data Obat", tambah_obat),
+        "2": ("Tampilkan Data Obat", tampilkan_obat),
+        "3": ("Cari Data Obat", cari_obat),
+        "4": ("Update Stok Obat", update_stok),
+        "5": ("Hapus Data Obat", hapus_obat),
+        "6": ("Cek Stok Menipis", cek_stok),
+        "7": ("Cek Kedaluwarsa", cek_kedaluwarsa),
+        "8": ("Laporan Stok Obat", laporan),
+    }
 
     while True:
-
-        print("\n====================================")
+        print("\n" + "=" * 36)
         print(" SISTEM MANAJEMEN STOK OBAT")
         print(" DAN PERINGATAN KEDALUWARSA")
-        print("====================================")
-        print("1. Tambah Data Obat")
-        print("2. Tampilkan Data Obat")
-        print("3. Cari Data Obat")
-        print("4. Update Stok Obat")
-        print("5. Hapus Data Obat")
-        print("6. Cek Stok Menipis")
-        print("7. Cek Kedaluwarsa")
-        print("8. Laporan Stok Obat")
+        print("=" * 36)
+        for key, (label, _) in daftar_menu.items():
+            print(f"{key}. {label}")
         print("9. Keluar")
-        print("====================================")
+        print("=" * 36)
 
-        pilihan = input("Pilih menu (1-9): ")
+        pilihan = input("Pilih menu (1-9): ").strip()
 
-        if pilihan == "1":
-            tambah_obat()
-
-        elif pilihan == "2":
-            tampilkan_obat()
-
-        elif pilihan == "3":
-            cari_obat()
-
-        elif pilihan == "4":
-            update_stok()
-
-        elif pilihan == "5":
-            hapus_obat()
-
-        elif pilihan == "6":
-            cek_stok()
-
-        elif pilihan == "7":
-            cek_kedaluwarsa()
-
-        elif pilihan == "8":
-            laporan()
-
-        elif pilihan == "9":
+        if pilihan == "9":
+            simpan_data(data_obat)
             print("Terima kasih telah menggunakan program!")
             break
-
+        elif pilihan in daftar_menu:
+            _, fungsi = daftar_menu[pilihan]
+            fungsi(data_obat)
         else:
             print("Pilihan tidak valid! Silakan pilih 1-9.")
 
-menu_utama()
+
+if _name_ == "_main_":
+    menu_utama()
