@@ -1,3 +1,10 @@
+# Kelompok 3 Kom B1
+1. Fyrda Syafitri 251712099
+2. Bryan Suhendra M Sinaga 261712048
+3. Natali Rahel Rowina Sitepu 261717052
+4. Eibel Pajri Sinaga 261712059
+5. Christian Arga Hansdio Sitinjak 261712062
+6. Moh. Reihan Hanafi 261712066
 # SISTEM MANAJEMEN STOK OBAT DAN PERINGATAN KADALUARSA
 
 
