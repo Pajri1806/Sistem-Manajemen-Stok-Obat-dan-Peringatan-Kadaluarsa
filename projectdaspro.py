@@ -3,7 +3,7 @@ import math
 import os
 from datetime import datetime
 
-NAMA_FILE = "data_obat.json"
+NAMA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_obat.json")
 BATAS_STOK_MINIMAL = 10
 BATAS_HARI_KEDALUWARSA = 30
 FORMAT_TANGGAL = "%d-%m-%Y"
@@ -150,7 +150,6 @@ def tambah_obat(data_obat: dict) -> None:
         "nama": nama,
         "stok": stok,
         "harga": harga,
-        # Disimpan dalam format baku (mis. "1-2-2027" menjadi "01-02-2027")
         "kedaluwarsa": tanggal.strftime(FORMAT_TANGGAL),
     }
     simpan_data(data_obat)
