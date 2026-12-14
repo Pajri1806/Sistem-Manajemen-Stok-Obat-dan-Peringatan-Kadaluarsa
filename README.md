@@ -5,6 +5,7 @@
 4. Eibel Pajri Sinaga 261712059
 5. Christian Arga Hansdio Sitinjak 261712062
 6. Moh. Reihan Hanafi 261712066
+# Program Studi D-3 Teknik Informatika, Fakultas Vokasi, Universitas Sumatera Utara (2026)
 # SISTEM MANAJEMEN STOK OBAT DAN PERINGATAN KADALUARSA
 
 Program berbasis konsol (Python) untuk mencatat dan memantau persediaan obat di apotek, klinik, atau puskesmas. Program memberi peringatan otomatis ketika stok menipis atau masa berlaku obat hampir berakhir/sudah lewat, sehingga mendukung prinsip FEFO (First Expired First Out).
@@ -25,5 +26,3 @@ Python 3 (pustaka standar saja, tanpa dependensi tambahan)
 ## Cara Menjalankan
 bash
 python main.py
-
-Program Studi D-3 Teknik Informatika, Fakultas Vokasi, Universitas Sumatera Utara (2026)
