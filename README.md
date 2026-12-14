@@ -7,9 +7,6 @@
 6. Moh. Reihan Hanafi 261712066
 # SISTEM MANAJEMEN STOK OBAT DAN PERINGATAN KADALUARSA
 
-
-# Sistem Manajemen Stok Obat dan Peringatan Kedaluwarsa
-
 Program berbasis konsol (Python) untuk mencatat dan memantau persediaan obat di apotek, klinik, atau puskesmas. Program memberi peringatan otomatis ketika stok menipis atau masa berlaku obat hampir berakhir/sudah lewat, sehingga mendukung prinsip FEFO (First Expired First Out).
 
 ## Fitur
@@ -28,9 +25,5 @@ Python 3 (pustaka standar saja, tanpa dependensi tambahan)
 ## Cara Menjalankan
 bash
 python main.py
-
-
-## Keloompok 3 (KOM B1'26)
-Fyrda Syafitri, Bryan Suhendra Marchtinus Sinaga, Natali Rahel Rowina Sitepu, Eibel Pajri Sinaga, Christian Arga Hansdio Sitinjak, Muhammad Reihan Hanafi
 
 Program Studi D-3 Teknik Informatika, Fakultas Vokasi, Universitas Sumatera Utara (2026)
